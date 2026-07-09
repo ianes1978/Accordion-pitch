@@ -89,7 +89,10 @@ jobs:
         # Sui tag v* usa il tag pushato; via "Run workflow" (workflow_dispatch)
         # crea/aggiorna la release v1.0.0 al commit corrente. Il tag viene creato
         # dal runner tramite GITHUB_TOKEN (contents: write).
-        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        if: >-
+          startsWith(github.ref, 'refs/tags/') ||
+          github.event_name == 'workflow_dispatch' ||
+          github.ref == 'refs/heads/claude/flutter-music-note-extractor-jf44ow'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.0.0' }}
