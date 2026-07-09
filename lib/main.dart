@@ -124,6 +124,21 @@ class _HomePageState extends State<HomePage> {
     _downloadBytes(bytes, _outputName('musicxml'), 'application/vnd.recordare.musicxml+xml');
   }
 
+  void _downloadTaccuino() {
+    final result = _result;
+    if (result == null) return;
+    final entries = jsonDecode(result.taccuinoEntriesJson) as List<dynamic>;
+    final base = (_fileName ?? 'spartito').replaceAll(RegExp(r'\.[^.]+$'), '');
+    // Oggetto "nudo" con entries: forma esplicitamente importabile dall'app.
+    final song = <String, dynamic>{
+      'name': base,
+      'savedAt': DateTime.now().toIso8601String().split('.').first,
+      'entries': entries,
+    };
+    final bytes = Uint8List.fromList(utf8.encode(jsonEncode(song)));
+    _downloadBytes(bytes, _outputName('json'), 'application/json');
+  }
+
   String _outputName(String ext) {
     final base = (_fileName ?? 'spartito').replaceAll(RegExp(r'\.[^.]+$'), '');
     return '$base.$ext';
@@ -343,6 +358,11 @@ class _HomePageState extends State<HomePage> {
           onPressed: _downloadMidi,
           icon: const Icon(Icons.music_note_outlined),
           label: const Text('Scarica MIDI'),
+        ),
+        OutlinedButton.icon(
+          onPressed: _downloadTaccuino,
+          icon: const Icon(Icons.queue_music_outlined),
+          label: const Text('Taccuino Fisarmonica (.json)'),
         ),
       ],
     );

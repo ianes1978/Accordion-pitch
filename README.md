@@ -13,7 +13,18 @@ File audio ──▶ Web Audio API (decodifica + ricampionamento a 22.05 kHz)
 
 - **Estrazione note**: [`@spotify/basic-pitch`](https://github.com/spotify/basic-pitch-ts), il modello di trascrizione di Spotify, eseguito lato client con TensorFlow.js.
 - **Spartito**: [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org/) renderizza il MusicXML generato.
-- **Export**: MusicXML (apribile in MuseScore/Finale) e MIDI (che mantiene tutta la polifonia rilevata).
+- **Export**: MusicXML (apribile in MuseScore/Finale), MIDI (che mantiene tutta
+  la polifonia rilevata) e **Taccuino Fisarmonica** (`.json`).
+
+### Export Taccuino Fisarmonica (.json)
+
+Esporta la melodia come lista di *voci* (`entries`) nel formato dell'app
+Taccuino Fisarmonica, pronto da importare (Lista → Importa file). Il file è un
+oggetto `{ "name", "savedAt", "entries" }` (forma "nuda" con `entries`,
+accettata dall'import). Ogni nota diventa una voce `{ "m": [midi], "l": durata }`
+con le note **ripiegate nel range tastiera 59–84** e `l` (trattini) dedotta
+dalla quantizzazione. Non vengono rilevati diteggiatura, bassi, abbellimenti o
+testi di sezione.
 
 > Lo spartito a schermo mostra la **linea melodica predominante** (riduzione monofonica) per restare leggibile. Il MIDI esportato conserva invece **tutte** le note rilevate.
 

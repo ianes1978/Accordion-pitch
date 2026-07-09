@@ -31,6 +31,19 @@ jobs:
         with:
           channel: stable
 
+      - name: Rimuovi dipendenze solo-web dal build APK
+        # file_picker (e la sua transitiva flutter_plugin_android_lifecycle)
+        # serve solo all'app web e crea un conflitto di compileSdk su Android.
+        # Il guscio mobile (lib/main_mobile.dart) non lo usa: lo togliamo.
+        run: |
+          python3 - <<'PY'
+          import re
+          s = open('pubspec.yaml').read()
+          s = re.sub(r'^\s*file_picker:.*\n', '', s, flags=re.M)
+          open('pubspec.yaml', 'w').write(s)
+          print(s)
+          PY
+
       - name: Genera la piattaforma Android
         # La cartella android/ non è committata: la generiamo qui senza
         # toccare lib/ o pubspec.yaml.

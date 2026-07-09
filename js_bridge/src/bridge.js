@@ -346,6 +346,30 @@ function notesToMusicXml(notes, tempo) {
   );
 }
 
+// --- Export "Taccuino Fisarmonica" (.json) ----------------------------------
+// Formato dell'app per annotare assoli di fisarmonica: una lista di "voci"
+// (entries). Esportiamo la melodia monofonica come sequenza di note, ripiegate
+// nel range della tastiera (59..84) e con durata `l` (trattini) dedotta dalla
+// quantizzazione. Diteggiatura, bassi, abbellimenti e testi non sono rilevati.
+
+function foldToKeyboard(midi) {
+  let m = midi;
+  while (m < 59) m += 12;
+  while (m > 84) m -= 12;
+  return m;
+}
+
+function notesToTaccuinoEntries(notes, tempo) {
+  const mono = monophonicLine(notes);
+  const quantized = quantize(mono, tempo);
+  return quantized.map((e) => {
+    const entry = { m: [foldToKeyboard(e.midi)] };
+    const l = Math.min(8, Math.max(0, e.durSix - 1));
+    if (l > 0) entry.l = l;
+    return entry;
+  });
+}
+
 // --- API pubblica -----------------------------------------------------------
 
 async function extractFromBytes(uint8, options, onProgress) {
@@ -361,10 +385,14 @@ async function extractFromBytes(uint8, options, onProgress) {
 
   const musicXml = notesToMusicXml(notes, tempo);
   const midiBase64 = notesToMidiBase64(notes, tempo);
+  const taccuinoEntriesJson = JSON.stringify(
+    notesToTaccuinoEntries(notes, tempo),
+  );
 
   return {
     musicXml,
     midiBase64,
+    taccuinoEntriesJson,
     noteCount: notes.length,
     durationSeconds,
   };

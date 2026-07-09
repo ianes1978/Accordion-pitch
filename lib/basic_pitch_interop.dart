@@ -19,6 +19,9 @@ extension type _AccordionPitchApi._(JSObject _) implements JSObject {
 extension type ExtractResult._(JSObject _) implements JSObject {
   external String get musicXml;
   external String get midiBase64;
+
+  /// Array JSON delle "voci" (entries) nel formato Taccuino Fisarmonica.
+  external String get taccuinoEntriesJson;
   external int get noteCount;
   external double get durationSeconds;
 }
