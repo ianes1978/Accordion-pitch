@@ -44,6 +44,13 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
+      - name: Setup Pages
+        # enablement: true abilita GitHub Pages via API se non è già attivo,
+        # così la pubblicazione è completamente automatica.
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
       - name: Build web
         # base-href = nome del repository per le Project Pages
         # (https://ianes1978.github.io/accordion-pitch/).
