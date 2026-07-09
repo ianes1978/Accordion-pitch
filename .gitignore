@@ -13,6 +13,13 @@ build/
 # Bundle JS generato dal bridge (prodotto in CI da js_bridge)
 /web/bridge.js
 
+# Piattaforme native generate in CI (flutter create)
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+
 # Node
 js_bridge/node_modules/
 js_bridge/package-lock.json

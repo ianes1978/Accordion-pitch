@@ -68,6 +68,31 @@ Dopo il primo deploy l'app sarà su:
 - Imposta il **Tempo (BPM)** corretto prima di analizzare: influenza la quantizzazione ritmica e quindi la leggibilità dello spartito.
 - Le **impostazioni avanzate** (soglie di onset/frame, durata minima nota) permettono di ripulire trascrizioni rumorose.
 
+## App Android (APK)
+
+Oltre alla versione web, il repo produce un **APK Android**. Poiché il motore di
+estrazione è tutto web (basic-pitch gira in TensorFlow.js nel browser), l'app
+Android è un **guscio WebView** (`lib/main_mobile.dart`, basato su
+`flutter_inappwebview`) che apre l'app pubblicata su GitHub Pages: riusa il 100%
+del lavoro e l'estrazione funziona sul telefono.
+
+- Il workflow `.github/workflows/release-apk.yml` builda l'APK a ogni push
+  (scaricabile come **artifact** del run) e lo **allega a una GitHub Release**
+  quando pushi un tag `v*`:
+
+  ```bash
+  git tag v1.0.0 && git push origin v1.0.0
+  ```
+
+- La cartella `android/` non è nel repo: la genera la CI con `flutter create`.
+  L'APK è firmato con la debug key (installabile via sideload; per la
+  pubblicazione su Play Store servirebbe una keystore dedicata).
+
+> **Serve connessione**: il guscio carica il sito pubblicato e scarica il
+> modello alla prima apertura. Il **download** di MusicXML/MIDI dall'interno
+> della WebView può essere limitato su Android (limitazione nota delle WebView
+> con i blob URL); l'estrazione e la visualizzazione dello spartito funzionano.
+
 ## Roadmap
 
 - [ ] Modalità **dal vivo** (microfono) con estrazione in tempo reale.

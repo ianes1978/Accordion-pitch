@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - claude/flutter-music-note-extractor-jf44ow
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+# contents: write serve per allegare l'APK a una GitHub Release sui tag v*.
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Genera la piattaforma Android
+        # La cartella android/ non è committata: la generiamo qui senza
+        # toccare lib/ o pubspec.yaml.
+        run: flutter create --platforms=android --org com.accordionpitch --project-name accordion_pitch .
+
+      - name: Configura manifest (INTERNET + nome app)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          if 'android.permission.INTERNET' not in s:
+              s = s.replace(
+                  '<application',
+                  '<uses-permission android:name="android.permission.INTERNET"/>\n    <application',
+                  1,
+              )
+          s = s.replace('android:label="accordion_pitch"', 'android:label="Accordion Pitch"')
+          open(p, 'w').write(s)
+          print(s)
+          PY
+
+      - name: Flutter pub get
+        run: flutter pub get
+
+      - name: Build APK (guscio WebView)
+        run: flutter build apk --release --target lib/main_mobile.dart
+
+      - name: Upload APK come artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: accordion-pitch-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Allega APK alla Release (solo sui tag v*)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/app/outputs/flutter-apk/app-release.apk
