@@ -55,6 +55,14 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get
 
+      - name: Patch proguard dei plugin (compat AGP recente)
+        # Gli AGP recenti rifiutano getDefaultProguardFile('proguard-android.txt').
+        # Alcuni plugin (es. flutter_inappwebview_android) lo usano ancora:
+        # sostituiamo con la variante ottimizzata raccomandata.
+        run: |
+          find "${PUB_CACHE:-$HOME/.pub-cache}" -path '*android*/build.gradle' \
+            -exec sed -i 's/proguard-android\.txt/proguard-android-optimize.txt/g' {} +
+
       - name: Build APK (guscio WebView)
         run: flutter build apk --release --target lib/main_mobile.dart
 
