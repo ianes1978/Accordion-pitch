@@ -1,0 +1,19 @@
+{
+  "name": "accordion-pitch-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bridge JS (basic-pitch + OpenSheetMusicDisplay) per l'app Flutter Web Accordion Pitch",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/bridge.js --bundle --format=iife --outfile=../web/bridge.js --minify --loader:.wasm=file"
+  },
+  "dependencies": {
+    "@spotify/basic-pitch": "^1.0.1",
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tonejs/midi": "^2.0.28",
+    "opensheetmusicdisplay": "^1.9.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  }
+}

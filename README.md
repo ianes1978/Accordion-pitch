@@ -1,0 +1,75 @@
+# Accordion Pitch 🎹
+
+App **Flutter Web** che, a partire da un file audio, estrae le note e le trascrive in uno **spartito**. Tutta l'elaborazione avviene **nel browser** — nessun server — quindi può essere pubblicata gratuitamente su **GitHub Pages**.
+
+## Come funziona
+
+```
+File audio ──▶ Web Audio API (decodifica + ricampionamento a 22.05 kHz)
+           ──▶ @spotify/basic-pitch  (TensorFlow.js)  →  eventi nota (MIDI, tempo, durata)
+           ──▶ quantizzazione ritmica → MusicXML   +   export MIDI (@tonejs/midi)
+           ──▶ OpenSheetMusicDisplay  →  spartito a schermo
+```
+
+- **Estrazione note**: [`@spotify/basic-pitch`](https://github.com/spotify/basic-pitch-ts), il modello di trascrizione di Spotify, eseguito lato client con TensorFlow.js.
+- **Spartito**: [OpenSheetMusicDisplay](https://opensheetmusicdisplay.org/) renderizza il MusicXML generato.
+- **Export**: MusicXML (apribile in MuseScore/Finale) e MIDI (che mantiene tutta la polifonia rilevata).
+
+> Lo spartito a schermo mostra la **linea melodica predominante** (riduzione monofonica) per restare leggibile. Il MIDI esportato conserva invece **tutte** le note rilevate.
+
+## Struttura del progetto
+
+```
+lib/
+  main.dart                # UI Flutter (upload, tempo, download)
+  basic_pitch_interop.dart # binding JS interop verso window.AccordionPitch
+  score_view.dart          # contenitore HTML per OpenSheetMusicDisplay
+js_bridge/
+  src/bridge.js            # basic-pitch + MusicXML + OSMD (bundle con esbuild)
+  package.json
+web/
+  index.html               # carica bridge.js
+  bridge.js                # GENERATO in CI da js_bridge (git-ignored)
+.github/workflows/deploy.yml  # build + deploy su GitHub Pages
+```
+
+## Sviluppo in locale
+
+Servono [Flutter](https://docs.flutter.dev/get-started/install) e Node 18+.
+
+```bash
+# 1. costruisci il bridge JS in web/bridge.js
+cd js_bridge && npm install && npm run build && cd ..
+
+# 2. dipendenze Flutter
+flutter pub get
+
+# 3. avvia in locale
+flutter run -d chrome
+```
+
+## Deploy su GitHub Pages
+
+Il workflow `.github/workflows/deploy.yml` fa build e deploy a ogni push su
+`main` o sul branch di sviluppo. **Una configurazione manuale una tantum**:
+
+1. Vai su **Settings → Pages** del repository.
+2. In **Build and deployment → Source** scegli **GitHub Actions**.
+
+Dopo il primo deploy l'app sarà su:
+**https://ianes1978.github.io/accordion-pitch/**
+
+> Il `--base-href /accordion-pitch/` nel workflow corrisponde al nome del
+> repository. Se rinomini il repo, aggiorna quel valore.
+
+## Note
+
+- Al **primo avvio** il browser scarica il modello di basic-pitch (~qualche MB) dalla CDN jsDelivr; le volte successive è in cache. L'URL è sovrascrivibile impostando `window.ACCORDION_PITCH_MODEL_URL` prima di `bridge.js`.
+- Imposta il **Tempo (BPM)** corretto prima di analizzare: influenza la quantizzazione ritmica e quindi la leggibilità dello spartito.
+- Le **impostazioni avanzate** (soglie di onset/frame, durata minima nota) permettono di ripulire trascrizioni rumorose.
+
+## Roadmap
+
+- [ ] Modalità **dal vivo** (microfono) con estrazione in tempo reale.
+- [ ] Spartito polifonico (accordi / voci multiple).
+- [ ] Rilevamento automatico di tempo e tonalità.
