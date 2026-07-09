@@ -57,10 +57,11 @@ Il workflow `.github/workflows/deploy.yml` fa build e deploy a ogni push su
 2. In **Build and deployment → Source** scegli **GitHub Actions**.
 
 Dopo il primo deploy l'app sarà su:
-**https://ianes1978.github.io/accordion-pitch/**
+**https://ianes1978.github.io/Accordion-pitch/**
 
-> Il `--base-href /accordion-pitch/` nel workflow corrisponde al nome del
-> repository. Se rinomini il repo, aggiorna quel valore.
+> Il `--base-href /Accordion-pitch/` nel workflow deve corrispondere **esatta-
+> mente** (maiuscole incluse) al nome del repository: gli URL di GitHub Pages
+> sono case-sensitive. Se rinomini il repo, aggiorna quel valore.
 
 ## Note
 

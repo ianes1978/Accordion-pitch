@@ -52,9 +52,9 @@ jobs:
           enablement: true
 
       - name: Build web
-        # base-href = nome del repository per le Project Pages
-        # (https://ianes1978.github.io/accordion-pitch/).
-        run: flutter build web --release --base-href /accordion-pitch/
+        # base-href = nome del repository (case-sensitive!) per le Project Pages
+        # (https://ianes1978.github.io/Accordion-pitch/).
+        run: flutter build web --release --base-href /Accordion-pitch/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -12,7 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 /// URL dell'app pubblicata su GitHub Pages.
-const String appUrl = 'https://ianes1978.github.io/accordion-pitch/';
+const String appUrl = 'https://ianes1978.github.io/Accordion-pitch/';
 
 void main() => runApp(const AccordionPitchMobile());
 
